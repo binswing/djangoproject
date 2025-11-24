@@ -1,0 +1,17 @@
+.scrollbar-custom::-webkit-scrollbar {
+    width: 8px; /* Adjust the width of the scrollbar */
+}
+
+.scrollbar-custom::-webkit-scrollbar-track {
+    background: transparent; /* Makes the scrollbar track background transparent */
+}
+
+.scrollbar-custom::-webkit-scrollbar-thumb {
+    background-color: #4a4a4a; /* Color of the scrollbar thumb */
+    border-radius: 4px; /* Rounded corners for the scrollbar thumb */
+}
+
+.scrollbar-custom {
+    scrollbar-width: thin; /* Makes the scrollbar thinner in Firefox */
+    scrollbar-color: #4a4a4a transparent; /* Thumb color and transparent track in Firefox */
+}

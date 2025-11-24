@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Get karma by user {{username}} in each subreddit loop{% endblock %}
+
+{% block content %} 
+<div class="flex justify-center p-4 border-b border-gray-700 gap-4">
+    <a href="{% url 'core:get_karma_by_user_in_each_subreddit_loop'%}" class="px-4 py-2 text-xl font-bold text-white bg-gray-800 hover:bg-gray-700 rounded-lg">Get karma by user in each subreddit loop</a>
+    <a href="{% url 'core:analyze_subreddit_function'%}" class="px-4 py-2 text-xl font-bold text-white bg-gray-800 hover:bg-gray-700 rounded-lg">Analyze subreddit</a>
+    <a href="{% url "core:analyze_report_statistics" %}" class="px-4 py-2 text-xl font-bold text-white bg-gray-800 hover:bg-gray-700 rounded-lg">Analyze report statistics</a>
+    <a href="{% url 'core:get_top_option_in_poll'%}" class="px-4 py-2 text-xl font-bold text-white bg-gray-800 hover:bg-gray-700 rounded-lg">Get top options in poll</a>
+</div>
+{% if error %}
+{% if error == "Username is required." %}
+<div class="flex flex-col justify-center items-center h-screen">
+    <h1 class="text-3xl font-semibold text-white mb-8">Get karma by user in each subreddit loop</h1>
+    <form method="get" action="{% url 'core:get_karma_by_user_in_each_subreddit_loop'%}" class="mb-4">
+        <input type="text" name="username" class="border border-gray-700 rounded px-4 py-2 mr-2" placeholder="Enter username">
+        <button type="submit" class="bg-blue-500 text-white rounded px-4 py-2">Submit</button>
+    </form>
+</div>
+{% else %}
+<div class="flex flex-col justify-center items-center h-screen">
+    <h1 class="text-3xl font-semibold text-white mb-8">User {{username}} not found!!!</h1>
+    <form method="get" action="{% url 'core:get_karma_by_user_in_each_subreddit_loop'%}" class="mb-4">
+        <input type="text" name="username" class="border border-gray-700 rounded px-4 py-2 mr-2" placeholder="Enter username">
+        <button type="submit" class="bg-blue-500 text-white rounded px-4 py-2">Submit</button>
+    </form>
+</div>
+{% endif %}
+{% else %}
+<div class="flex flex-col justify-center items-center h-screen">
+    <h1 class="text-3xl font-semibold text-white mb-8">Get karma by user {{username}} in each subreddit loop</h1>
+    <form method="get" action="{% url 'core:get_karma_by_user_in_each_subreddit_loop' %}" class="mb-4">
+        <input type="text" name="username" value="{{ username }}" class="border border-gray-700 rounded px-4 py-2 mr-2" placeholder="Enter username">
+        <button type="submit" class="bg-blue-500 text-white rounded px-4 py-2">Submit</button>
+    </form>
+    <div class="w-full max-w-2xl">
+        <table class="table-auto border-collapse border border-gray-700 text-gray-200 w-full">
+            <thead>
+                <tr class="bg-gray-800">
+                    <th class="border border-gray-700 px-4 py-2 text-left">Subreddit Name</th>
+                    <th class="border border-gray-700 px-4 py-2 text-left">Total karma</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for optionarr in table %}
+                <tr class="hover:bg-gray-700">
+                    <td class="border border-gray-700 px-4 py-2">{{ optionarr.0 }}</td>
+                    <td class="border border-gray-700 px-4 py-2">{{ optionarr.1 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+{% comment %} http://127.0.0.1:8000/get_karma_by_user_in_each_subreddit_loop?username=Athronoak {% endcomment %}

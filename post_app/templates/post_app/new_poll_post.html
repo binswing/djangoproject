@@ -1,0 +1,150 @@
+{% extends 'core/base.html' %}
+
+{% block title %}u/{{request.user.username}} - New {{type}} post{% endblock %}
+
+{% block content %} 
+<div class="flex w-full h-[calc(100vh-4rem)] ">
+    <div class="flex-1 overflow-y-auto">
+        <div class="flex w-1/2 mx-auto p-3">
+            <div class="w-full p-4 mb-4"> 
+                <h1 class="text-white font-semibold text-2xl my-5">New post</h1>
+                <form method="post" action="">
+                    {% csrf_token %}
+                    <div class="my-5">
+                        {{ postform.subreddit }}
+                        {% if postform.subreddit.errors %}
+                        <p class="text-sm text-white my-2">{{ postform.subreddit.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="my-5">
+                        <a href="{% url "post_app:new_post" 'regular' %}" class="text-white font-semibold text-lg hover:bg-gray-700 px-3 py-2">Regular</a>
+                        <a href="#" class="text-white font-semibold text-lg border-b border-gray-600 hover:bg-gray-700 px-3 py-2">Poll</a>
+                    </div>
+                    <div class="my-5">
+                        {{ postform.title }}
+                        {% if postform.title.errors %}
+                        <p class="text-sm text-white my-2">{{ postform.title.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="my-5">
+                        {{ postform.content }}
+                        {% if postform.content.errors %}
+                        <p class="text-sm text-white my-2">{{ postform.content.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="my-5">
+                        <label class="block text-white font-semibold text-lg mb-2">Upload File</label>
+                        <div class="relative w-full py-4 px-5 bg-gray-800 rounded-2xl">
+                            {{ postform.filepath }}
+                        </div>
+                        {% if postform.filepath.errors %}
+                        <p class="text-sm text-white my-2">{{ postform.filepath.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="my-5">
+                        <label class="block text-white font-semibold text-lg mb-2">Poll Options</label>
+                        {{ optionformset.management_form }}
+                        <div id="options-container">
+                            {% for form in optionformset %}
+                                <div class="my-3 option-item">
+                                    <div class="flex items-center justify-between">
+                                        <label class="text-white font-semibold">Option {{ forloop.counter }}</label>
+                                        <button type="button" class="delete-option mx-5 my-2 text-red-500 hover:text-red-700 font-bold">X</button>
+                                    </div>
+                                    {{ form.optionname }}
+                                    {% if form.optionname.errors %}
+                                        <p class="text-sm text-red-500 my-2">{{ form.optionname.errors|striptags }}</p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <button type="button" id="add-option" class="mt-4 py-2 px-4 border border-gray-700 0hover:border-gray-600 text-white rounded-lg font-semibold">Add Option</button>
+                    </div>
+                    {% if postform.non_field_errors %}
+                    <div class="mb-3 p-6 bg-red-100 rounded-xl">
+                        <p class="text-sm text-white">{{ postform.non_field_errors|striptags }}</p>
+                    </div>
+                    {% endif %}
+                    {% if regularform.non_field_errors %}
+                    <div class="mb-3 p-6 bg-red-100 rounded-xl">
+                        <p class="text-sm text-white">{{ regularform.non_field_errors|striptags }}</p>
+                    </div>
+                    {% endif %}
+                    <div class="mx-8 my-4 flex justify-end">
+                        <button class="py-2 px-6 text-lg bg-[#0f1013] bg-teal-950 hover:bg-teal-900 rounded-3xl text-white font-semibold">Create</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const optionsContainer = document.getElementById('options-container');
+        const addOptionButton = document.getElementById('add-option');
+        let totalForms = document.querySelector('#id_option-TOTAL_FORMS');
+
+        // Add new option
+        addOptionButton.addEventListener('click', function () {
+            const currentFormCount = parseInt(totalForms.value);
+            const newFormIndex = currentFormCount;
+
+            // Clone the last option form
+            const lastOption = optionsContainer.querySelector('.option-item:last-child');
+            const newOption = lastOption.cloneNode(true);
+
+            // Update the new option's input attributes
+            const input = newOption.querySelector('input');
+            input.name = input.name.replace(`-${currentFormCount - 1}-`, `-${newFormIndex}-`);
+            input.id = input.id.replace(`-${currentFormCount - 1}-`, `-${newFormIndex}-`);
+            input.value = ''; // Clear the value
+
+            // Update the label
+            const label = newOption.querySelector('label');
+            label.textContent = `Option ${newFormIndex + 1}`;
+
+            // Append the new option to the container
+            optionsContainer.appendChild(newOption);
+
+            // Increment the total forms count
+            totalForms.value = newFormIndex + 1;
+
+            // Reattach delete functionality to the new delete button
+            attachDeleteHandlers();
+        });
+
+        // Attach delete functionality to all delete buttons
+        function attachDeleteHandlers() {
+            const deleteButtons = document.querySelectorAll('.delete-option');
+            deleteButtons.forEach((button) => {
+                button.removeEventListener('click', handleDelete); // Avoid duplicate handlers
+                button.addEventListener('click', handleDelete);
+            });
+        }
+
+        // Handle delete option
+        function handleDelete(event) {
+            const optionItem = event.target.closest('.option-item');
+            if (optionsContainer.children.length > 2) {
+                optionItem.remove();
+
+                // Update the total forms count
+                const currentFormCount = parseInt(totalForms.value);
+                totalForms.value = currentFormCount - 1;
+
+                // Update labels for remaining options
+                const optionItems = optionsContainer.querySelectorAll('.option-item');
+                optionItems.forEach((item, index) => {
+                    const label = item.querySelector('label');
+                    label.textContent = `Option ${index + 1}`;
+                });
+            } else {
+                alert('You must have at least two options.');
+            }
+        }
+
+        // Initialize delete handlers on page load
+        attachDeleteHandlers();
+    });
+</script>
+{% endblock %}

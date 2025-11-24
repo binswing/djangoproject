@@ -1,0 +1,39 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}            
+    <div class="w-2/5 my-60 mx-auto p-6 bg-red-700 rounded-xl">
+        <h1 class="mb-6 text-3xl mx-auto font-semibold text-white text-center">Log in</h1>
+        <form method="post" action="{% url 'auth_app:login' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+            <div class="mx-8 my-4">
+                {{ form.username }}
+                {% if form.username.errors %}
+                <p class="text-sm text-white my-2">{{ form.username.errors|striptags }}</p>
+                {% endif %}
+            </div>
+            <div class="mx-8 my-4">
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <p class="text-sm text-white my-2">{{ form.password.errors|striptags }}</p>
+                {% endif %}
+            </div>
+            <div class="mx-8 my-4">
+                <label class="inline-block mb-2 text-white">
+                    New to Reddit? 
+                    <a href="{% url 'auth_app:signup' %}?next={{ request.GET.next }}" class="text-blue-200 hover:text-blue-300">Sign up</a> 
+                </label><br>
+            </div>
+            {% if form.non_field_errors %}
+                <div class="mb-3 p-6 bg-red-100 rounded-xl">
+                    <p class="text-sm text-red-500">{{ form.non_field_errors|striptags }}</p>
+                </div>
+            {% endif %}
+            <div class="mx-8 my-4">
+                <button class="w-full py-2 text-lg bg-[#0f1013] hover:bg-teal-950 rounded-3xl text-white font-semibold">Log in</button>
+            </div>
+        </form>
+    </div>    
+{% endblock %}

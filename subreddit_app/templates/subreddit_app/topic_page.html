@@ -1,0 +1,24 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{topic.topicname}}{% endblock %}
+
+{% block content %} 
+<div class="flex flex-col h-full w-full p-3">
+    <div class="w-full h-16 py-4 px-5 flex items-center justify-between">
+        <h1 class="text-3xl font-semibold text-white">{{ topic.topicname }}</h1>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-4 px-3">
+        {% for subreddit in subreddits %}
+            <a href="{% url 'subreddit_app:profile' subreddit.name %}" class="hover:bg-gray-950 border border-gray-600 hover:border-gray-400 p-4 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300">
+                <h2 class="text-xl font-semibold text-white mb-2">subreddit/{{ subreddit.name }}</h2>
+                <h3 class="text-sm font-semibold text-gray-500 mb-4">Subscribers: {{ subreddit.post_arr }}</h3>
+                <p class="text-sm text-gray-400">{{ subreddit.description|default:"No description available." }}</p>
+            </a>
+        {% empty %}
+            <p class="text-gray-400">No subreddits found for this topic.</p>
+        {% endfor %}
+    </div>
+</div>
+    
+
+{% endblock %}

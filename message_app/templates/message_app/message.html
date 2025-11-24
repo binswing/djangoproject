@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Message{% endblock %}
+
+{% block content %}
+<div class="flex w-full h-[calc(100vh-4rem)]">
+    <!-- Left Side: List of Participants -->
+    <div class="w-1/5 p-4 overflow-y-auto border-r border-gray-700 scrollbar-custom">
+        <h2 class="text-xl font-bold text-white mb-4">Participants</h2>
+        <ul>
+            {% for user in participants %}
+                <li class="mb-2">
+                    <a href="{% url "message_app:chat" user.id %}" class="block px-4 py-2 bg-gray-800 font-semibold text-lg hover:bg-gray-600 text-white rounded-lg">
+                        u/{{ user.username }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Right Side: Blank -->
+    <div class="w-4/5 p-4">
+        <!-- This side is intentionally left blank -->
+    </div>
+</div>
+{% endblock %}

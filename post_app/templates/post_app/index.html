@@ -1,0 +1,267 @@
+{% extends 'core/base.html' %}
+
+{% block title %}u/{{user.username}} - {{post.title}}{% endblock %}
+
+{% block content %} 
+<div class="flex w-full h-[calc(100vh-4rem)] ">
+    <!-- Main Content Container (Scrollable) -->
+    <div class="flex-1 overflow-y-auto">
+        <div class="flex w-3/4 mx-auto p-3">
+            <!-- Left Side -->
+            <div class="w-3/4">
+                <div class="w-full p-4 mb-4"> 
+                    <a href="{% url "auth_app:profile" user.username %}" class="text-white font-semibold text-lg hover:text-red-400">u/{{user.username}}</a>
+                    <span class="m-1 text-gray-400">•</span>
+                    <a class="text-gray-400">{{ post.created_at }}</a>
+                    <h1 class="text-white font-semibold text-2xl text-white mt-4">{{ post.title}}</h1>
+                    <p class="text-gray-100 font-light my-4">{{post.content}}</p>
+                    {% if post.filepath %}
+                        <div class="flex justify-center">
+                            <img src="{{ post.filepath.url }}" class="rounded-xl max-w-full max-h-[80vh] object-contain">
+                        </div>
+                    {% endif %}
+
+                    {% if posttype == "regular"%}
+                    {% if tagname %}
+                    <div class="my-4">
+                        <a href="#" class="text-sm my-4 px-2 py-2 bg-gray-800 rounded-3xl text-gray-200 hover:bg-gray-700 ">#{{ tagname }}</a>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+
+                    {% if posttype == "poll"%}
+                    <div class="border w-full text-gray-100 border-gray-700 my-4 rounded-lg">
+                        <h3 class="p-4 text-md text-gray-400">Total votes: {{ choose_count }}</h3>
+                        <div class="border-b w-full border-gray-500"></div>
+                        <div class="w-full px-3">
+                            {% for option in options %}
+                                <a href="{% url 'post_app:vote_poll' post.id %}?option_id={{ option.id }}" class="flex items-center justify-between w-full px-4 py-2 my-2 {% if option.id == chosen_option_id %}bg-gray-700{% endif %} hover:bg-gray-700 border border-gray-600 hover:border-gray-400 rounded-xl text-gray-200">
+                                    <span>{{ option.optionname }}</span>
+                                    {% if chosen_option_id != 0 %}<span class="text-right">{{ option.optionnumber }} votes</span>{% endif %}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %} 
+
+                    
+                    <div class="flex flex-wrap gap-3 mt-6">
+                        {% if uservotetype == "upvote" %}
+                        <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                            <a href="{% url "post_app:upvote_post" post.id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-red-700 hover:bg-red-500 flex items-center justify-center">Up</a>
+                            <a class="text-sm px-3 py-2 text-gray-200 flex items-center justify-center">{{ upvotes_count }}</a>
+                            <div class="border-r border-2 h-full border-gray-900"></div>
+                            <a class="text-sm px-3 py-2 text-gray-200 flex items-center justify-center">{{ downvotes_count }}</a>
+                            <a href="{% url "post_app:downvote_post" post.id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-gray-800 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                        </div>
+                        {% elif uservotetype == "downvote"%}
+                        <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                            <a href="{% url "post_app:upvote_post" post.id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-gray-800 hover:bg-red-500 flex items-center justify-center">Up</a>
+                            <a class="text-sm px-3 py-2 text-gray-200 bg-gray-800 flex items-center justify-center">{{ upvotes_count }}</a>
+                            <div class="border-r border-2 h-full border-gray-900"></div>
+                            <a class="text-sm px-3 py-2 text-gray-200 bg-gray-800 flex items-center justify-center">{{ downvotes_count }}</a>
+                            <a href="{% url "post_app:downvote_post" post.id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-blue-700 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                        </div>
+                        {% else %}
+                        <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                            <a href="{% url "post_app:upvote_post" post.id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-gray-800 hover:bg-red-500 flex items-center justify-center">Up</a>
+                            <a class="text-sm px-3 py-2 text-gray-200 bg-gray-800 flex items-center justify-center">{{ upvotes_count }}</a>
+                            <div class="border-r border-2 h-full border-gray-900"></div>
+                            <a class="text-sm px-3 py-2 text-gray-200 bg-gray-800 flex items-center justify-center">{{ downvotes_count }}</a>
+                            <a href="{% url "post_app:downvote_post" post.id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-gray-800 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                        </div>
+                        {% endif %}
+                        <a href="#" class="text-sm px-1 py-1 bg-gray-800 rounded-3xl text-gray-200 hover:bg-gray-700 flex items-center justify-center comment-button" data-comment-id="parent">Comment</a>
+                        <a href="#" class="text-sm px-2 py-2 bg-gray-800 rounded-3xl text-gray-200 hover:bg-gray-700 flex items-center justify-center">Report</a>
+                    </div>
+                    <div id="comment-form-parent" class="hidden mt-4 mx-2 w-full p-2 bg-gray-800 rounded-lg">
+                        <form method="post" action="{% url 'post_app:index' post.id %}">
+                            {% csrf_token %}
+                            {{ commentform.content }}
+                            {% if commentform.content.errors %}
+                            <p class="text-sm text-white my-2">{{ commentform.content.errors|striptags }}</p>
+                            {% endif %}
+                            <div class="flex justify-end">
+                                <button type="submit" class="mt-1 px-2 py-1 bg-red-600 hover:bg-red-500 text-white rounded-xl">
+                                    Submit
+                                </button>
+                            </div>                            
+                        </form>
+                    </div>
+                </div>
+                <div class="w-full px-4">
+                    {% for parent_comment in parent_comment_arr %}
+                        <div class="px-2 flex items-center mt-6">
+                            <a href="{% url "auth_app:profile" parent_comment.user_username %}" class="text-white font-semibold text-lg hover:text-red-400">user/{{ parent_comment.user_username }}</a>
+                            <span class="m-1 text-gray-400">•</span>
+                            <a class="text-gray-400">{{ parent_comment.parent_comment_created_at }}</a>
+                        </div>
+                        <p class="px-3 text-gray-100 font-light my-1">{{ parent_comment.parent_comment_content }}</p>
+                        <div class="px-2 flex flex-wrap gap-2 mt-2">
+                            {% if parent_comment.parentcomment_uservotetype == "upvote" %}
+                            <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                                <a href="{% url "post_app:upvote_comment" parent_comment.parent_comment_id %}" class="text-sm px-1 py-1 rounded-3xl text-gray-200 bg-red-700 hover:bg-red-500 flex items-center justify-center">Up</a>
+                                <a class="text-sm px-1 py-1 text-gray-200 flex items-center justify-center">{{ parent_comment.upvotes_count }}</a>
+                                <div class="border-r border-2 h-full border-gray-900"></div>
+                                <a class="text-sm px-1 py-1 text-gray-200 flex items-center justify-center">{{ parent_comment.downvotes_count }}</a>
+                                <a href="{% url "post_app:downvote_comment" parent_comment.parent_comment_id %}" class="text-sm px-1 py-1 rounded-3xl text-gray-200 bg-gray-800 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                            </div>
+                            {% elif parent_comment.parentcomment_uservotetype == "downvote"%}
+                            <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                                <a href="{% url "post_app:upvote_comment" parent_comment.parent_comment_id %}" class="text-sm px-1 py-1 rounded-3xl text-gray-200 bg-gray-800 hover:bg-red-500 flex items-center justify-center">Up</a>
+                                <a class="text-sm px-1 py-1 text-gray-200 bg-gray-800 flex items-center justify-center">{{ parent_comment.upvotes_count }}</a>
+                                <div class="border-r border-2 h-full border-gray-900"></div>
+                                <a class="text-sm px-1 py-1 text-gray-200 bg-gray-800 flex items-center justify-center">{{ parent_comment.downvotes_count }}</a>
+                                <a href="{% url "post_app:downvote_comment" parent_comment.parent_comment_id %}" class="text-sm px-1 py-1 rounded-3xl text-gray-200 bg-blue-700 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                            </div>
+                            {% else %}
+                            <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                                <a href="{% url "post_app:upvote_comment" parent_comment.parent_comment_id %}" class="text-sm px-1 py-1 rounded-3xl text-gray-200 bg-gray-800 hover:bg-red-500 flex items-center justify-center">Up</a>
+                                <a class="text-sm px-1 py-1 text-gray-200 bg-gray-800 flex items-center justify-center">{{ parent_comment.upvotes_count }}</a>
+                                <div class="border-r border-2 h-full border-gray-900"></div>
+                                <a class="text-sm px-1 py-1 text-gray-200 bg-gray-800 flex items-center justify-center">{{ parent_comment.downvotes_count }}</a>
+                                <a href="{% url "post_app:downvote_comment" parent_comment.parent_comment_id %}" class="text-sm px-1 py-1 rounded-3xl text-gray-200 bg-gray-800 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                            </div>
+                            {% endif %}
+                            <a href="#" class="text-sm px-1 py-1 bg-gray-800 rounded-3xl text-gray-200 hover:bg-gray-700 flex items-center justify-center comment-button" data-comment-id="{{ parent_comment.parent_comment_id }}">Comment</a>
+                            <a href="#" class="text-sm px-1 py-1 bg-gray-800 rounded-3xl text-gray-200 hover:bg-gray-700 flex items-center justify-center">Report</a>
+                        </div>
+                        <div id="comment-form-{{ parent_comment.parent_comment_id }}" class="hidden mt-4 mx-2 w-full p-2 bg-gray-800 rounded-lg">
+                            <form method="post" action="{% url 'post_app:index' post.id %}">
+                                {% csrf_token %}
+                                {{ commentform.content }}
+                                {% if commentform.content.errors %}
+                                <p class="text-sm text-white my-2">{{ commentform.content.errors|striptags }}</p>
+                                {% endif %}
+                                <input type="hidden" name="parent_comment_id" value="{{ parent_comment.parent_comment_id }}">
+                                <div class="flex justify-end">
+                                    <button type="submit" class="mt-1 px-2 py-1 bg-red-600 hover:bg-red-500 text-white rounded-xl">
+                                        Submit
+                                    </button>
+                                </div>                            
+                            </form>
+                        </div>
+                        <div class="flex flex-col mt-3 ml-7">
+                            {% for subcomment in parent_comment.subcomment_arr %}
+                                <div class="px-2 mt-1 flex items-center">
+                                    <a href="{% url "auth_app:profile" subcomment.user_username %}" class="text-white font-semibold text-md hover:text-red-400">u/{{ subcomment.user_username }}</a>
+                                    <span class="m-1 text-gray-400">•</span>
+                                    <a class="text-gray-400">{{ subcomment.subcomment_created_at }}</a>
+                                </div>
+                                <p class="px-3 text-gray-100 text-sm font-light">{{ subcomment.subcomment_content }}</p>
+                                <div class="px-2 flex flex-wrap gap-2 mt-2">
+                                    {% if subcomment.subcomment_uservotetype == "upvote" %}
+                                    <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                                        <a href="{% url "post_app:upvote_comment" subcomment.subcomment_id %}" class="text-xs px-1 py-1 rounded-3xl text-gray-200 bg-red-700 hover:bg-red-500 flex items-center justify-center">Up</a>
+                                        <a class="text-xs px-1 py-1 text-gray-200 flex items-center justify-center">{{ subcomment.upvotes_count }}</a>
+                                        <div class="border-r border-2 h-full border-gray-900"></div>
+                                        <a class="text-xs px-1 py-1 text-gray-200 flex items-center justify-center">{{ subcomment.downvotes_count }}</a>
+                                        <a href="{% url "post_app:downvote_comment" subcomment.subcomment_id %}" class="text-xs px-1 py-1 rounded-3xl text-gray-200 bg-gray-800 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                                    </div>
+                                    {% elif subcomment.subcomment_uservotetype == "downvote"%}
+                                    <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                                        <a href="{% url "post_app:upvote_comment" subcomment.subcomment_id %}" class="text-xs px-1 py-1 rounded-3xl text-gray-200 bg-gray-800 hover:bg-red-500 flex items-center justify-center">Up</a>
+                                        <a class="text-xs px-1 py-1 text-gray-200 bg-gray-800 flex items-center justify-center">{{ subcomment.upvotes_count }}</a>
+                                        <div class="border-r border-2 h-full border-gray-900"></div>
+                                        <a class="text-xs px-1 py-1 text-gray-200 bg-gray-800 flex items-center justify-center">{{ subcomment.downvotes_count }}</a>
+                                        <a href="{% url "post_app:downvote_comment" subcomment.subcomment_id %}" class="text-xs px-1 py-1 rounded-3xl text-gray-200 bg-blue-700 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                                    </div>
+                                    {% else %}
+                                    <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                                        <a href="{% url "post_app:upvote_comment" subcomment.subcomment_id %}" class="text-xs px-1 py-1 rounded-3xl text-gray-200 bg-gray-800 hover:bg-red-500 flex items-center justify-center">Up</a>
+                                        <a class="text-xs px-1 py-1 text-gray-200 bg-gray-800 flex items-center justify-center">{{ subcomment.upvotes_count }}</a>
+                                        <div class="border-r border-2 h-full border-gray-900"></div>
+                                        <a class="text-xs px-1 py-1 text-gray-200 bg-gray-800 flex items-center justify-center">{{ subcomment.downvotes_count }}</a>
+                                        <a href="{% url "post_app:downvote_comment" subcomment.subcomment_id %}" class="text-xs px-1 py-1 rounded-3xl text-gray-200 bg-gray-800 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                                    </div>
+                                    {% endif %}
+                                    <a href="#" class="text-sm px-1 py-1 bg-gray-800 rounded-3xl text-gray-200 hover:bg-gray-700 flex items-center justify-center comment-button" data-comment-id="{{ subcomment.subcomment_id }}">Comment</a>
+                                    <a href="#" class="text-xs px-1 py-1 bg-gray-800 rounded-3xl text-gray-200 hover:bg-gray-700 flex items-center justify-center">Report</a>
+                                </div>
+                                <div id="comment-form-{{ subcomment.subcomment_id }}" class="hidden mt-4 mx-2 w-full p-2 bg-gray-800 rounded-lg">
+                                    <form method="post" action="{% url 'post_app:index' post.id %}">
+                                        {% csrf_token %}
+                                        {{ commentform.content }}
+                                        {% if commentform.content.errors %}
+                                        <p class="text-sm text-white my-2">{{ commentform.content.errors|striptags }}</p>
+                                        {% endif %}
+                                        <input type="hidden" name="parent_comment_id" value="{{ parent_comment.parent_comment_id }}">
+                                        <div class="flex justify-end">
+                                            <button type="submit" class="mt-1 px-2 py-1 bg-red-600 hover:bg-red-500 text-white rounded-xl">
+                                                Submit
+                                            </button>
+                                        </div>                            
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Right Side -->
+            <div class="w-1/4 ">
+                <div class="w-full p-4 bg-gray-950 rounded-lg sticky">
+                    <a href="{% url "subreddit_app:profile" subreddit.name %}" class="text-2xl font-bold text-gray-400">subreddit/{{ subreddit.name }}</a>
+                    <div class="border-b w-full border-gray-800 my-2"></div>
+                    <h2 class="text-xl font-semibold text-gray-400">{{ subreddit.name }}</h2>
+                    <h3 class="text-sm font-semibold text-gray-500">{{ subreddit.description }}</h3><br>
+                    <div class="text-sm font-semibold text-gray-500">
+                        <!-- Subscriber Count Row -->
+                        <div class="flex justify-between items-center">
+                            <div class="w-1/2">Subscriber count</div>
+                            <div class="w-1/2 text-white">{{ subscribers.count }}</div>
+                        </div>
+                        <!-- Created At Row -->
+                        <div class="flex justify-between items-center mt-2">
+                            <div class="w-1/2">Created at</div>
+                            <div class="w-1/2 text-white">{{ subreddit.created_at|date:"F j, Y" }}</div>
+                        </div>
+                    </div>
+                    <div class="border-b w-full border-gray-800 my-2"></div>
+                    <h3 class="py-2 text-md font-semibold text-gray-400">MODERATORS</h3>
+                    <div class="flex flex-col">
+                        {% for moderator in moderators %}
+                            <a href="{% url 'auth_app:profile' moderator.user.username %}" class="px-5 py-2 text-md text-white rounded-3xl bg-gray-950 hover:bg-gray-900">u/{{ moderator.user.username }}</a>
+                        {% empty %}
+                            <p class="text-sm text-gray-400">No moderators yet.</p>
+                        {% endfor %}
+                    </div>    
+                    <div class="border-b w-full border-gray-800 my-2"></div>
+                    <h3 class="py-2 text-md font-semibold text-gray-400">TOPICS</h3>
+                    <div class="flex flex-wrap gap-2">
+                        {% for topic in topics %}
+                            <a href="{% url "subreddit_app:topic_page" topic.topicname %}" class="px-5 py-2 text-md text-white rounded-3xl border border-gray-600 hover:border-gray-400">{{ topic.topicname }}</a>
+                        {% endfor %}
+                    </div>
+                    <div class="border-b w-full border-gray-800 my-2"></div>
+                    <h3 class="py-2 text-md font-semibold text-gray-400">SAME TOPIC SUBREDDITS</h3>
+                    <div class="flex flex-col">
+                        {% for same_topic_subreddit in same_topic_subreddits %}
+                            <a href="{% url 'subreddit_app:profile' same_topic_subreddit.name %}" class="px-5 py-2 text-md text-white rounded-3xl bg-gray-950 hover:bg-gray-900">r/{{ same_topic_subreddit.name }}</a>
+                        {% empty %}
+                            <p class="text-sm text-gray-400">No similar subreddits yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const commentButtons = document.querySelectorAll('.comment-button');
+
+        commentButtons.forEach(button => {
+            button.addEventListener('click', function (event) {
+                event.preventDefault();
+                const commentId = button.getAttribute('data-comment-id');
+                const commentForm = document.getElementById(`comment-form-${commentId}`);
+                if (commentForm) {
+                    commentForm.classList.toggle('hidden');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

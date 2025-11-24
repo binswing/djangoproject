@@ -1,0 +1,170 @@
+{% extends 'core/base.html' %}
+
+{% block title %}r/{{ subreddit.name }}{% endblock %}
+
+{% block content %}
+
+<div class="flex w-full h-[calc(100vh-4rem)]">
+    <!-- Main Content Container (Scrollable) -->
+    <div class="flex-1 overflow-y-auto scrollbar-custom">
+        <!-- Subreddit Header -->
+        <div class="w-full py-10 px-5">
+            <div class="w-3/4 mx-auto flex justify-between items-center">
+                <div class="flex items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white">r/{{ subreddit.name }}</h1>
+                    </div>
+                </div>
+                {% if is_joined %}
+                <a href="{% url "subreddit_app:leave_subreddit" subreddit.name %}" class="px-6 py-2 border border-red-600 text-white font-semibold rounded-full hover:bg-red-600">
+                    Joined
+                </a>
+                {% else %}
+                <a href="{% url "subreddit_app:join_subreddit" subreddit.name %}" class="px-6 py-2 border border-red-600 bg-red-600 text-white font-semibold rounded-full hover:bg-transparent">
+                    Join
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="flex w-3/4 mx-auto p-3">
+            <!-- Left Side -->
+            <div class="w-3/4">
+                {% for post_it in post_arr %}
+                <div id="post_{{post_it.post_id}}" class="w-full p-4 mb-4 rounded-lg">
+                    <!-- User Information -->
+                    <a href="{% url 'auth_app:profile' post_it.user_username %}" class="text-white font-semibold text-lg hover:text-red-400">
+                        u/{{ post_it.user_username }}
+                    </a>
+                    <span class="m-1 text-gray-400">•</span>
+                    <span class="text-gray-400">{{ post_it.post_created_at }}</span>
+
+                    <!-- Post Title -->
+                    <h1 class="text-white font-semibold text-2xl mt-4">
+                        <a href="{% url 'post_app:index' post_it.post_id %}" class="hover:text-red-400">
+                            {{ post_it.post_title }}
+                        </a>
+                    </h1>
+
+                    <!-- Post Content -->
+                    <p class="text-gray-100 font-light my-4">{{ post_it.post_content }}</p>
+
+                    <!-- Post Image -->
+                    {% if post_it.post_filepath %}
+                    <div class="flex justify-center">
+                        <img src="{{ post_it.post_filepath_url }}" class="rounded-xl max-w-full max-h-[80vh] object-contain">
+                    </div>
+                    {% endif %}
+
+                    <!-- Regular Post Tag -->
+                    {% if post_it.posttype == "regular" and post_it.tagname %}
+                    <div class="my-4">
+                        <a href="#" class="text-sm px-2 py-2 bg-gray-800 rounded-3xl text-gray-200 hover:bg-gray-700">
+                            #{{ post_it.tagname }}
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Poll Post Options -->
+                    {% if post_it.posttype == "poll" %}
+                    <div class="border w-full text-gray-100 border-gray-700 my-4 rounded-lg">
+                        <h3 class="p-4 text-md text-gray-400">Total votes: {{ post_it.choose_count }}</h3>
+                        <div class="border-b w-full border-gray-500"></div>
+                        <div class="w-full px-3">
+                            {% for option in post_it.option_arr %}
+                            <a href="{% url 'post_app:vote_poll' post_it.post_id %}?option_id={{ option.option_id }}"
+                                class="flex items-center justify-between w-full px-4 py-2 my-2 {% if option.option_id == post_it.chosen_option_id %}bg-gray-700{% endif %} hover:bg-gray-700 border border-gray-600 hover:border-gray-400 rounded-xl text-gray-200">
+                                <span>{{ option.option_name }}</span>
+                                {% if post_it.chosen_option_id != 0 %}
+                                <span class="text-right">{{ option.option_number }} votes</span>
+                                {% endif %}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Upvotes and Downvotes -->
+                    <div class="flex flex-wrap gap-3 mt-6">
+                        {% if post_it.uservotetype == "upvote" %}
+                        <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                            <a href="{% url 'post_app:upvote_post' post_it.post_id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-red-700 hover:bg-red-500 flex items-center justify-center">Up</a>
+                            <span class="text-sm px-3 py-2 text-gray-200 flex items-center justify-center">{{ post_it.upvotes_count }}</span>
+                            <div class="border-r border-2 h-full border-gray-900"></div>
+                            <span class="text-sm px-3 py-2 text-gray-200 flex items-center justify-center">{{ post_it.downvotes_count }}</span>
+                            <a href="{% url 'post_app:downvote_post' post_it.post_id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-gray-800 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                        </div>
+                        {% elif post_it.uservotetype == "downvote" %}
+                        <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                            <a href="{% url 'post_app:upvote_post' post_it.post_id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-gray-800 hover:bg-red-500 flex items-center justify-center">Up</a>
+                            <span class="text-sm px-3 py-2 text-gray-200 flex items-center justify-center">{{ post_it.upvotes_count }}</span>
+                            <div class="border-r border-2 h-full border-gray-900"></div>
+                            <span class="text-sm px-3 py-2 text-gray-200 flex items-center justify-center">{{ post_it.downvotes_count }}</span>
+                            <a href="{% url 'post_app:downvote_post' post_it.post_id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-blue-700 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                        </div>
+                        {% else %}
+                        <div class="bg-gray-800 rounded-3xl flex items-center justify-center">
+                            <a href="{% url 'post_app:upvote_post' post_it.post_id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-gray-800 hover:bg-red-500 flex items-center justify-center">Up</a>
+                            <span class="text-sm px-3 py-2 text-gray-200 flex items-center justify-center">{{ post_it.upvotes_count }}</span>
+                            <div class="border-r border-2 h-full border-gray-900"></div>
+                            <span class="text-sm px-3 py-2 text-gray-200 flex items-center justify-center">{{ post_it.downvotes_count }}</span>
+                            <a href="{% url 'post_app:downvote_post' post_it.post_id %}" class="text-sm px-3 py-2 rounded-3xl text-gray-200 bg-gray-800 hover:bg-blue-500 flex items-center justify-center">Down</a>
+                        </div>
+                        {% endif %}
+                        <a href="{% url 'post_app:index' post_it.post_id %}" class="text-sm px-2 py-2 bg-gray-800 rounded-3xl text-gray-200 hover:bg-gray-700 flex items-center justify-center">Comment</a>
+                        <a href="#" class="text-sm px-2 py-2 bg-gray-800 rounded-3xl text-gray-200 hover:bg-gray-700 flex items-center justify-center">Report</a>
+                    </div>    
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Right Side -->
+            <div class="w-1/4">
+                <div class="w-full p-4 bg-gray-950 rounded-lg sticky">
+                    <h2 class="text-xl font-semibold text-gray-400">{{ subreddit.name }}</h2>
+                    <h3 class="text-sm font-semibold text-gray-500">{{ subreddit.description }}</h3><br>
+                    <div class="text-sm font-semibold text-gray-500">
+                        <!-- Subscriber Count Row -->
+                        <div class="flex justify-between items-center">
+                            <div class="w-1/2">Subscriber count</div>
+                            <div class="w-1/2 text-white">{{ subscribers.count }}</div>
+                        </div>
+                        <!-- Created At Row -->
+                        <div class="flex justify-between items-center mt-2">
+                            <div class="w-1/2">Created at</div>
+                            <div class="w-1/2 text-white">{{ subreddit.created_at|date:"F j, Y" }}</div>
+                        </div>
+                    </div>
+                    <div class="border-b w-full border-gray-800 my-2"></div>
+                    <h3 class="py-2 text-md font-semibold text-gray-400">MODERATORS</h3>
+                    <div class="flex flex-col">
+                        {% for moderator in moderators %}
+                        <a href="{% url 'auth_app:profile' moderator.user.username %}" class="px-5 py-2 text-md text-white rounded-3xl bg-gray-950 hover:bg-gray-900">user/{{ moderator.user.username }}</a>
+                        {% empty %}
+                        <p class="text-sm text-gray-400">No moderators yet.</p>
+                        {% endfor %}
+                    </div>
+                    <div class="border-b w-full border-gray-800 my-2"></div>
+                    <h3 class="py-2 text-md font-semibold text-gray-400">TOPICS</h3>
+                    <div class="flex flex-wrap gap-2">
+                        {% for topic in topics %}
+                        <a href="{% url 'subreddit_app:topic_page' topic.topicname %}" class="px-5 py-2 text-md text-white rounded-3xl border border-gray-600 hover:border-gray-400">{{ topic.topicname }}</a>
+                        {% endfor %}
+                        {% if is_moderator %}
+                        <a href="{% url 'subreddit_app:change_topic' subreddit.name %}" class="px-4 py-2 text-md text-white rounded-3xl border border-gray-600 hover:border-gray-400">+</a>
+                        {% endif %}
+                    </div>
+                    <div class="border-b w-full border-gray-800 my-2"></div>
+                    <h3 class="py-2 text-md font-semibold text-gray-400">SAME TOPIC SUBREDDITS</h3>
+                    <div class="flex flex-col">
+                        {% for same_topic_subreddit in same_topic_subreddits %}
+                        <a href="{% url 'subreddit_app:profile' same_topic_subreddit.name %}" class="px-5 py-2 text-md text-white rounded-3xl bg-gray-950 hover:bg-gray-900">r/{{ same_topic_subreddit.name }}</a>
+                        {% empty %}
+                        <p class="text-sm text-gray-400">No similar subreddits yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

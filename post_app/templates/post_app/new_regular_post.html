@@ -1,0 +1,68 @@
+{% extends 'core/base.html' %}
+
+{% block title %}u/{{request.user.username}} - New {{type}} post{% endblock %}
+
+{% block content %} 
+<div class="flex w-full h-[calc(100vh-4rem)] ">
+    <div class="flex-1 overflow-y-auto">
+        <div class="flex w-1/2 mx-auto p-3">
+            <div class="w-full p-4 mb-4"> 
+                <h1 class="text-white font-semibold text-2xl my-5">New post</h1>
+                <form method="post" action="" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="my-5">
+                        {{ postform.subreddit }}
+                        {% if postform.subreddit.errors %}
+                        <p class="text-sm text-white my-2">{{ postform.subreddit.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="my-5">
+                        <a href="#" class="text-white font-semibold text-lg border-b border-gray-600 hover:bg-gray-700 px-3 py-2">Regular</a>
+                        <a href="{% url "post_app:new_post" 'poll' %}" class="text-white font-semibold text-lg hover:bg-gray-700 px-3 py-2">Poll</a>
+                    </div>
+                    <div class="my-5">
+                        {{ postform.title }}
+                        {% if postform.title.errors %}
+                        <p class="text-sm text-white my-2">{{ postform.title.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="my-5">
+                        {{ postform.content }}
+                        {% if postform.content.errors %}
+                        <p class="text-sm text-white my-2">{{ postform.content.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="my-5">
+                        {{ regularform.tag_name }}
+                        {% if regularform.tag_name.errors %}
+                        <p class="text-sm text-white my-2">{{ regularform.tag_name.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="my-5">
+                        <label class="block text-white font-semibold mb-2">Upload File</label>
+                        <div class="relative w-full py-4 px-5 bg-gray-800 rounded-2xl">
+                            {{ postform.filepath }}
+                        </div>
+                        {% if postform.filepath.errors %}
+                        <p class="text-sm text-white my-2">{{ postform.filepath.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                    {% if postform.non_field_errors %}
+                    <div class="mb-3 p-6 bg-red-100 rounded-xl">
+                        <p class="text-sm text-white">{{ postform.non_field_errors|striptags }}</p>
+                    </div>
+                    {% endif %}
+                    {% if regularform.non_field_errors %}
+                    <div class="mb-3 p-6 bg-red-100 rounded-xl">
+                        <p class="text-sm text-white">{{ regularform.non_field_errors|striptags }}</p>
+                    </div>
+                    {% endif %}
+                    <div class="mx-8 my-4 flex justify-end">
+                        <button class="py-2 px-6 text-lg bg-[#0f1013] bg-teal-950 hover:bg-teal-900 rounded-3xl text-white font-semibold">Create</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

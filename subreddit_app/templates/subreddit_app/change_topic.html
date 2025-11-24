@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Change Topics for {{ subreddit.name }}{% endblock %}
+
+{% block content %} 
+    <div class="flex items-center justify-center h-screen">
+        <div class="w-2/5 h-3/5 mx-auto p-6 bg-red-700 rounded-xl flex flex-col">
+            <!-- Header Section -->
+            <div class="mb-4">
+                <h1 class="text-3xl font-semibold text-white text-center">Choose topics</h1>
+            </div>
+            <!-- Gray Container -->
+                <div class="flex-1 bg-gray-900 p-6 overflow-hidden rounded-lg shadow-xl">
+                    <!-- Scrollable Area -->
+                    <div class="h-full overflow-y-auto pr-2 scrollbar-custom">
+                        <div class="flex flex-wrap gap-3">
+                            {% for topic in topics %}
+                                {% if topic.id in subreddit_topics %}
+                                <a href="{% url 'subreddit_app:remove_topic' subreddit.name topic.id %}" class="px-3 py-1 text-white bg-gray-700 hover:bg-gray-800 rounded-full border border-gray-700 transition-all duration-200 flex items-center">
+                                    {{ topic.topicname }}
+                                </a>
+                                {% else %} 
+                                <a href="{% url 'subreddit_app:add_topic' subreddit.name topic.id %}" class="px-3 py-1 text-white bg-gray-800 hover:bg-gray-700 rounded-full border border-gray-700 transition-all duration-200 flex items-center">
+                                    {{ topic.topicname }}
+                                </a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <a href="{% url "subreddit_app:profile" subreddit.name %}" class="my-4 mx-auto px-3 py-2 text-lg font-bold text-gray-800 rounded-3xl bg-gray-200 hover:border-gray-400">Done</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

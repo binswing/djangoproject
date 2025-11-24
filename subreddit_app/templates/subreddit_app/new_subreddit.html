@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+
+{% block title %}New subreddit{% endblock %}
+
+{% block content %} 
+    <div class="w-2/5 my-60 mx-auto p-6 bg-red-700 rounded-xl">
+        <h1 class="mb-6 text-3xl mx-auto font-semibold text-white text-center">Create a new subreddit</h1>
+        <form method="post" action=".">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                {{ form.name }}
+                {% if form.name.errors %}
+                <p class="text-sm text-white my-2">{{ form.name.errors|striptags }}</p>
+                {% endif %}
+            </div>
+            <div class="mb-3">
+                {{ form.description }}
+                {% if form.description.errors %}
+                <p class="text-sm text-white my-2">{{ form.name.description|striptags }}</p>
+                {% endif %}
+            </div>
+            {% if form.non_field_errors %}
+            <div class="mb-3 p-6 bg-red-100 rounded-xl">
+                <p class="text-sm text-white">{{ form.non_field_errors|striptags }}</p>
+            </div>
+            {% endif %}
+            <div class="mx-8 my-4">
+                <button class="w-full py-2 text-lg bg-[#0f1013] hover:bg-teal-950 rounded-3xl text-white font-semibold">Create</button>
+            </div>
+        </form>    
+    </div>
+
+        
+{% endblock %}
